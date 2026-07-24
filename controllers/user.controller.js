@@ -32,7 +32,7 @@ export const register = async (req, res) => {
       role: user.role
     };
       // successful response by the user
-    return res.status(201).json({ message: "User registered successfully", user: userResponse });
+    return res.status(201).json({ message: "User registered successfully", user: userResponse, token });
     } catch(error) {
         console.error("Error registering user:", error);
         return res.status(500).json({ message: "Internal server error" });
@@ -43,7 +43,7 @@ export const register = async (req, res) => {
 export const login = async (req, res) => {
   try {
     const { email, password } = req.body;
-
+    
     // using email/password to find user if only it exist
     const userExists = await User.findOne({ where: { email } });
     if (!userExists) {
@@ -72,6 +72,18 @@ export const login = async (req, res) => {
   }
 };
 
+// Get current logged-in user
+export const getMe = async (req, res) => {
+  try {
+    return res.status(200).json({
+      user: req.user
+    });
+  } catch (error) {
+    console.error("Error fetching current user:", error);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};
+
 // Get all users
 export const getUsers = async (req, res) => {
   try {
@@ -84,3 +96,32 @@ export const getUsers = async (req, res) => {
     return res.status(500).json({ message: "Internal server error" });
   }
 };
+
+// Delete user (admin only)
+export const deleteUser = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    // Prevent admin deleting themselves (optional but recommended)
+    if (req.user.id === Number(id)) {
+      return res.status(400).json({ message: "You cannot delete your own account" });
+    }
+
+    const user = await User.findOne({ where: { id } });
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    await user.destroy();
+
+    return res.status(200).json({
+      message: "User deleted successfully"
+    });
+  } catch (error) {
+    console.error("Error deleting user:", error);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+

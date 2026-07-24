@@ -12,15 +12,11 @@ User.hasMany(Issue, { foreignKey: "handlerId", as: "HandledIssues", onDelete: "S
 Issue.belongsTo(User, { foreignKey: "handlerId", as: "Handler", onDelete: "SET NULL" });
 
 // A User can write many Comments
-User.hasMany(Comment, { foreignKey: "userId", as: "Comments", onDelete: "CASCADE" });
+User.hasMany(Comment, { foreignKey: "userId", as: "UserComments", onDelete: "CASCADE" });
 Comment.belongsTo(User, { foreignKey: "userId", as: "Author", onDelete: "CASCADE" });
 
 // An Issue can have many Comments
 Issue.hasMany(Comment, { foreignKey: "issueId", as: "Comments", onDelete: "CASCADE" });
 Comment.belongsTo(Issue, { foreignKey: "issueId", as: "Issue", onDelete: "CASCADE" });
 
-export {
-  User,
-  Issue,
-  Comment
-};
+export { User, Issue, Comment };

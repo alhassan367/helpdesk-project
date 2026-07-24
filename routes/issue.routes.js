@@ -1,13 +1,6 @@
 import express from "express";
-import {
-  createIssue,
-  getIssues,
-  getIssueById,
-  updateIssue,
-  assignIssue,
-  deleteIssue
-} from "../controllers/issue.controller.js";
-
+import { createIssue, getIssues, getIssueById,
+  updateIssue, assignIssue, deleteIssue } from "../controllers/issue.controller.js";
 import { validateRequest } from "../middleware/validateRequest.js";
 import { issueSchema, updateIssueSchema } from "../schema/issue.schema.js";
 import { auth } from "../middleware/auth.js";

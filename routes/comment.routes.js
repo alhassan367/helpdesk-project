@@ -10,6 +10,5 @@ const router = express.Router();
 
 router.post("/", auth, validateRequest(commentSchema), addComment);
 router.get("/issue/:issueId", auth, getCommentsByIssue);
-router.delete("/:id", auth, checkOwnership(Comment), deleteComment);
 
 export default router;

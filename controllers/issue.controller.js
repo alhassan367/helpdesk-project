@@ -8,25 +8,31 @@ export const createIssue = async (req, res) => {
   try {
     const { error, value } = issueSchema.validate(req.body);
     if (error) {
-        return res.status(400).json({ message: error.details[0].message });
+      return res.status(400).json({ message: error.details[0].message });
     }
-    const userId = req.user.id // Assuming user ID is added by auth middleware
-    const issue = await Issue.create({ ... value, userId });
-    return res.status(201).json({ message: "Issue created successfully"});
-  } catch (error) {
-        console.error("Enter created issue:", error);
-        return res.status(500).json ({ message: "Internal server error" });
+
+    const userId = req.user.id; // set by auth middleware
+
+    const issue = await Issue.create({ ...value, userId });
+
+    return res.status(201).json({ message: "Issue created successfully", issue });
+  } catch (error) { console.error("Error creating issue:", error);
+    return res.status(500).json({ message: "Internal server error" });
   }
 };
 
 // Getting all Issues ( with optional filters )
 export const getIssues = async (req, res) => {
   try {
-    const { status, priority, category } = req.body;
+    const { status, priority, category } = req.query;
     const where = {};
     if (status) where.status = status;
     if (priority) where.priority = priority;
     if (category) where.category = category;
+
+    if (req.user.role === "user") {
+      where.userId = req.user.id; // 👈 ONLY this user's issues
+    }
 
     const issues = await Issue.findAll({
       where,
@@ -34,7 +40,8 @@ export const getIssues = async (req, res) => {
         { model: User, as: "Reporter", attributes: ["id","name", "role"] },
         { model: User, as: "Handler", attributes: ["id","name", "role"] },
         { model: Comment, as: "Comments" }
-      ]
+      ],
+      order: [["createdAt", "DESC"]]
     });
     return res.status(200).json({ issues});
   } catch (error) {
@@ -50,7 +57,7 @@ export const getIssueById = async (req, res) => {
       include: [
         { model: User, as: "Reporter", attributes: ["name", "role"] },
         { model: User, as: "Handler", attributes: ["name", "role"] },
-        { model: Comment, as: 'Comments', include: [{ model: User, as: "Author", attributes: ["name", "role"] }] }
+        { model: Comment, as: "Comments", include: [{ model: User, as: "Author", attributes: ["name", "role"] }] }
       ]
     });
     if (!issue) {
@@ -126,7 +133,7 @@ export const deleteIssue = async (req, res) => {
     }
     // totally delete issue
     await issue.destroy();
-    return res.status(400).json({message: "Issue deleted successfully"});
+    return res.status(200).json({message: "Issue deleted successfully"});
   } catch (error) {
         console.error("Error deleting issue:", error);
         return res.status(500).json({ message: "Internal server error" });

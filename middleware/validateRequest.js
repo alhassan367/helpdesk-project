@@ -6,7 +6,7 @@ export const validateRequest = (schema) => {
       stripUnknown: true   // remove unknown fields
     };
 
-    const { error, value } = schema.validateRequest(req.body, options);
+    const { error, value } = schema.validate(req.body, options);
 
     if (error) {
       return res.status(400).json({
